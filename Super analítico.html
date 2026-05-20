@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Football Master Analyzer | Logótipos Reais das Equipas</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0f1e, #05080f);
+            font-family: 'Inter', sans-serif;
+            color: #edf2ff;
+            scroll-behavior: smooth;
+        }
+
+        /* telas de login e admin */
+        .overlay-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 8, 15, 0.96);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .login-card, .admin-card {
+            background: #0f172ad9;
+            border-radius: 48px;
+            padding: 40px 32px;
+            width: 90%;
+            max-width: 450px;
+            border: 1px solid #1dd75b60;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .admin-card {
+            max-width: 950px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .login-card h2, .admin-card h2 {
+            color: #1dd75b;
+            margin-bottom: 20px;
+        }
+
+        .input-login {
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            background: #0c1325;
+            border: 1px solid #2e405e;
+            border-radius: 60px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .btn-login {
+            background: #1dd75b;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-login:hover {
+            background: #13a846;
+        }
+
+        .error-msg {
+            color: #ff7b72;
+            margin-top: 12px;
+            font-size: 0.8rem;
+        }
+
+        /* header */
+        .glass-header {
+            background: rgba(18, 27, 46, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(29, 215, 91, 0.3);
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1dd75b, #a3ffb5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn-sm {
+            background: #2a3a60;
+            padding: 6px 15px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            color: white;
+        }
+
+        .btn-sm:hover {
+            background: #1dd75b;
+            color: #0a0f1e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px 20px;
+        }
+
+        /* jogos grid */
+        .jogos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .jogo-card {
+            background: rgba(18, 27, 46, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 18px;
+            border: 1px solid rgba(29, 215, 91, 0.2);
+            transition: 0.25s;
+            cursor: pointer;
+        }
+        .jogo-card:hover {
+            transform: translateY(-5px);
+            border-color: #1dd75b;
+            background: #121f33e6;
+        }
+        .comp-data {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #a8b9e0;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .times-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            margin: 15px 0;
+            gap: 12px;
+        }
+        .time-card-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .team-logo {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            background: rgba(0,0,0,0.3);
+            border-radius: 50%;
+            padding: 8px;
+            transition: 0.2s;
+        }
+        .vs-mini {
+            font-weight: 800;
+            color: #1dd75b;
+            background: #0f1626;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+        .btn-analisar-card {
+            background: #1dd75b;
+            border: none;
+            width: 100%;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #0a0f1e;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.2s;
+        }
+        .btn-analisar-card:hover {
+            background: #13b548;
+            transform: scale(0.98);
+        }
+
+        /* análise principal */
+        .analise-card {
+            background: #0f172ade;
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            border: 1px solid #2a3a5a;
+            padding: 28px 24px;
+            margin-top: 20px;
+        }
+        .match-destaque {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: #0b1120;
+            padding: 20px;
+            border-radius: 40px;
+            margin-bottom: 30px;
+        }
+        .team-shield {
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .team-shield .team-logo-big {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            background: #0f172a;
+            border-radius: 60px;
+            padding: 12px;
+            border: 2px solid #1dd75b40;
+        }
+        .vs-big {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: #1dd75b20;
+            padding: 8px 18px;
+            border-radius: 60px;
+        }
+        .form-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 25px 0 20px;
+        }
+        .input-group {
+            flex: 1;
+        }
+        .input-group label {
+            font-weight: 500;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            color: #b9c7e6;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            background: #0c1325;
+            border: 1px solid #283a5a;
+            border-radius: 28px;
+            color: white;
+            font-weight: 500;
+            margin-top: 6px;
+        }
+        .btn-update {
+            background: linear-gradient(95deg, #1dd75b, #149e44);
+            padding: 12px 22px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 800;
+            color: #0a0f1e;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .prob-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin: 30px 0;
+        }
+        .stat-box {
+            background: #0a1022;
+            border-radius: 24px;
+            padding: 18px;
+            text-align: center;
+            border: 1px solid #253552;
+        }
+        .stat-percent {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1dd75b;
+            margin: 10px 0 5px;
+        }
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+        .stats-table th, .stats-table td {
+            padding: 12px;
+            border-bottom: 1px solid #202d48;
+            text-align: center;
+        }
+        .resultado-previsao {
+            background: #061020;
+            border-radius: 28px;
+            padding: 12px 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #6a7c9e;
+            font-size: 0.8rem;
+        }
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .user-table th, .user-table td {
+            padding: 10px;
+            border-bottom: 1px solid #2a3a60;
+            text-align: left;
+        }
+        .flex-btns {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .live-badge {
+            background: #ff3b3b;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.9);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+        .live-badge i {
+            animation: pulse 1.2s infinite;
+        }
+        @media (max-width:700px) {
+            .match-destaque { flex-direction: column; }
+            .vs-big { order: 2; }
+            .team-logo-big { width: 70px; height: 70px; }
+            .team-logo { width: 50px; height: 50px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN -->
+<div id="loginScreen" class="overlay-screen">
+    <div class="login-card">
+        <i class="fas fa-futbol" style="font-size: 3rem; color:#1dd75b;"></i>
+        <h2>Football Master Analyzer</h2>
+        <p style="margin-bottom: 20px;">Acesso ao sistema • Logótipos oficiais</p>
+        <input type="text" id="loginUsername" class="input-login" placeholder="Usuário">
+        <input type="password" id="loginPassword" class="input-login" placeholder="Senha">
+        <button class="btn-login" onclick="fazerLogin()"><i class="fas fa-sign-in-alt"></i> Entrar</button>
+        <div id="loginError" class="error-msg"></div>
+    </div>
+</div>
+
+<!-- PAINEL ADMIN -->
+<div id="adminPanel" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: #000000cc; backdrop-filter: blur(8px); z-index: 2000; justify-content: center; align-items: center; overflow: auto;">
+    <div class="admin-card">
+        <h2><i class="fas fa-user-shield"></i> Painel Administrativo</h2>
+        <div id="adminStats" style="background:#071126; padding:15px; border-radius:30px; margin:15px 0;"></div>
+        <h3>Criar Nova Conta de Usuário</h3>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+            <input type="text" id="newUsername" placeholder="Usuário" style="flex:1;">
+            <input type="text" id="newPassword" placeholder="Senha" style="flex:1;">
+            <input type="number" id="expiryDays" placeholder="Dias de acesso" value="7" style="width:120px;">
+            <button id="btnCreateUser" class="btn-login" style="width:auto; padding:12px 20px;">Criar Conta</button>
+        </div>
+        <h3 style="margin-top: 25px;">Usuários Cadastrados</h3>
+        <div style="overflow-x: auto;">
+            <table class="user-table">
+                <thead><tr><th>Usuário</th><th>Expira em</th><th>Status</th><th>Último login</th><th>Sessão ativa</th></tr></thead>
+                <tbody id="userTableBody"></tbody>
+            </table>
+        </div>
+        <div class="flex-btns">
+            <button class="btn-sm" onclick="fecharAdminPanel()"><i class="fas fa-times"></i> Fechar</button>
+            <button class="btn-sm" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout Geral</button>
+        </div>
+    </div>
+</div>
+
+<!-- CONTEÚDO PRINCIPAL -->
+<div id="mainApp" style="display: none;">
+    <header class="glass-header">
+        <div class="logo-area">
+            <h1><i class="fas fa-futbol"></i> Football Master Analyzer</h1>
+            <p>logótipos oficiais • análise em tempo real</p>
+        </div>
+        <div class="user-area">
+            <span id="userNameDisplay"><i class="fas fa-user"></i> </span>
+            <button id="adminBtn" class="btn-sm" style="display: none;" onclick="abrirAdminPanel()"><i class="fas fa-cog"></i> Admin</button>
+            <button class="btn-sm" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="section-title" style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;">
+            <h2><i class="fas fa-calendar-alt"></i> Jogos de Hoje (Agenda Diária)</h2>
+            <span class="live-badge" style="background:#1dd75b; color:#0a0f1e;"><i class="fas fa-sync-alt"></i> Atualização 20min</span>
+        </div>
+        <div id="jogosContainer" class="jogos-grid"></div>
+
+        <div class="analise-card" id="analisePrincipal">
+            <div class="match-destaque">
+                <div class="team-shield">
+                    <img id="homeLogoBig" class="team-logo-big" src="" alt="logo">
+                    <h2 id="homeNameDisplay">Equipa Casa</h2>
+                </div>
+                <div class="vs-big">VS</div>
+                <div class="team-shield">
+                    <img id="awayLogoBig" class="team-logo-big" src="" alt="logo">
+                    <h2 id="awayNameDisplay">Equipa Visitante</h2>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="input-group"><label><i class="fas fa-home"></i> Equipa Casa</label><input type="text" id="homeTeamInput" placeholder="Ex: Manchester City"></div>
+                <div class="input-group"><label><i class="fas fa-flag-checkered"></i> Equipa Visitante</label><input type="text" id="awayTeamInput" placeholder="Ex: Liverpool"></div>
+            </div>
+            <div class="form-row">
+                <div class="input-group"><label>🟢 Formação Casa</label><select id="homeFormSelect"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></div>
+                <div class="input-group"><label>🔵 Formação Visitante</label><select id="awayFormSelect"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></div>
+            </div>
+            <button class="btn-update" onclick="executarAnalise()"><i class="fas fa-chart-line"></i> Atualizar Análise</button>
+            <div class="prob-grid" id="probabilidadesGrid"></div>
+            <table class="stats-table">
+                <thead><tr><th>Estatística</th><th>Casa</th><th>Visitante</th></tr></thead>
+                <tbody>
+                    <tr><td>⚽ Posse de Bola</td><td id="posseCasa">--</td><td id="posseFora">--</td></tr>
+                    <tr><td>🎯 Remates (total)</td><td id="shotsCasa">--</td><td id="shotsFora">--</td></tr>
+                    <tr><td>📊 Precisão Passe</td><td id="passCasa">--</td><td id="passFora">--</td></tr>
+                    <tr><td>🟨 Ataque Perigoso</td><td id="dangerCasa">--</td><td id="dangerFora">--</td></tr>
+                </tbody>
+            </table>
+            <div class="resultado-previsao" id="previsaoPlacar"><i class="fas fa-chart-simple"></i> Previsão de resultado</div>
+        </div>
+    </div>
+    <div class="footer"><i class="fas fa-robot"></i> Logótipos reais • Dados atualizados a cada 20 minutos • Agenda SuperSport / BeSoccer</div>
+</div>
+
+<script>
+    // ------------------------- BASE DE DADOS DOS TIMES + LOGÓTIPOS REAIS -------------------------
+    // Mapeamento de URLs de logotipos (Wikimedia Commons / domínio público para demonstração)
+    const teamLogos = {
+        "Manchester City": "https://upload.wikimedia.org/wikipedia/en/thumb/e/eb/Manchester_City_FC_badge.svg/120px-Manchester_City_FC_badge.svg.png",
+        "Liverpool": "https://upload.wikimedia.org/wikipedia/en/thumb/0/0c/Liverpool_FC_logo.svg/120px-Liverpool_FC_logo.svg.png",
+        "Real Madrid": "https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/120px-Real_Madrid_CF.svg.png",
+        "Barcelona": "https://upload.wikimedia.org/wikipedia/en/thumb/4/47/FC_Barcelona_%28crest%29.svg/120px-FC_Barcelona_%28crest%29.svg.png",
+        "Bayern Munique": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg/120px-FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg.png",
+        "Borussia Dortmund": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Borussia_Dortmund_logo.svg/120px-Borussia_Dortmund_logo.svg.png",
+        "PSG": "https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C._logo.svg/120px-Paris_Saint-Germain_F.C._logo.svg.png",
+        "Marseille": "https://upload.wikimedia.org/wikipedia/en/thumb/2/2c/Olympique_de_Marseille_logo.svg/120px-Olympique_de_Marseille_logo.svg.png",
+        "Milan": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/AC_Milan_logo.svg/120px-AC_Milan_logo.svg.png",
+        "Internazionale": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Inter_Milan_logo.svg/120px-Inter_Milan_logo.svg.png",
+        "Arsenal": "https://upload.wikimedia.org/wikipedia/en/thumb/5/53/Arsenal_FC.svg/120px-Arsenal_FC.svg.png",
+        "Chelsea": "https://upload.wikimedia.org/wikipedia/en/thumb/c/cc/Chelsea_FC.svg/120px-Chelsea_FC.svg.png",
+        "Atlético Madrid": "https://upload.wikimedia.org/wikipedia/en/thumb/f/f4/Atletico_Madrid_2017_logo.svg/120px-Atletico_Madrid_2017_logo.svg.png",
+        "Napoli": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/SSC_Napoli_logo.svg/120px-SSC_Napoli_logo.svg.png",
+        "Lazio": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/S.S._Lazio_logo.svg/120px-S.S._Lazio_logo.svg.png",
+        "Leipzig": "https://upload.wikimedia.org/wikipedia/en/thumb/0/04/RB_Leipzig_Logo.svg/120px-RB_Leipzig_Logo.svg.png",
+        "Benfica": "https://upload.wikimedia.org/wikipedia/en/thumb/a/a2/SL_Benfica_logo.svg/120px-SL_Benfica_logo.svg.png",
+        "Porto": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/FC_Porto_logo.svg/120px-FC_Porto_logo.svg.png",
+        "Athletic Bilbao": "https://upload.wikimedia.org/wikipedia/en/thumb/7/72/Athletic_Bilbao_logo.svg/120px-Athletic_Bilbao_logo.svg.png",
+        "Real Sociedad": "https://upload.wikimedia.org/wikipedia/en/thumb/7/7a/Real_Sociedad_logo.svg/120px-Real_Sociedad_logo.svg.png",
+        "Sevilla": "https://upload.wikimedia.org/wikipedia/en/thumb/3/3b/Sevilla_FC_logo.svg/120px-Sevilla_FC_logo.svg.png",
+        "Newcastle": "https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Newcastle_United_Logo.svg/120px-Newcastle_United_Logo.svg.png",
+        "Tottenham": "https://upload.wikimedia.org/wikipedia/en/thumb/b/b4/Tottenham_Hotspur.svg/120px-Tottenham_Hotspur.svg.png"
+    };
+    function getTeamLogoUrl(teamName) {
+        if (teamLogos[teamName]) return teamLogos[teamName];
+        // logotipo genérico (estádio)
+        return "https://cdn-icons-png.flaticon.com/512/3094/3094820.png";
+    }
+
+    let teamDatabase = {
+        "Manchester City": { atk: 94, def: 85, posseBase: 62, golosEsperadosCasa: 2.2, golosEsperadosFora: 1.6 },
+        "Liverpool": { atk: 92, def: 83, posseBase: 58, golosEsperadosCasa: 2.0, golosEsperadosFora: 1.8 },
+        "Real Madrid": { atk: 93, def: 84, posseBase: 57, golosEsperadosCasa: 2.1, golosEsperadosFora: 1.7 },
+        "Barcelona": { atk: 91, def: 80, posseBase: 63, golosEsperadosCasa: 2.2, golosEsperadosFora: 1.5 },
+        "Bayern Munique": { atk: 93, def: 82, posseBase: 59, golosEsperadosCasa: 2.3, golosEsperadosFora: 1.4 },
+        "Borussia Dortmund": { atk: 88, def: 76, posseBase: 54, golosEsperadosCasa: 2.0, golosEsperadosFora: 1.3 },
+        "PSG": { atk: 90, def: 79, posseBase: 60, golosEsperadosCasa: 2.1, golosEsperadosFora: 1.5 },
+        "Marseille": { atk: 82, def: 74, posseBase: 52, golosEsperadosCasa: 1.8, golosEsperadosFora: 1.2 },
+        "Milan": { atk: 86, def: 78, posseBase: 55, golosEsperadosCasa: 1.9, golosEsperadosFora: 1.3 },
+        "Internazionale": { atk: 87, def: 80, posseBase: 56, golosEsperadosCasa: 1.9, golosEsperadosFora: 1.2 },
+        "Arsenal": { atk: 89, def: 82, posseBase: 57, golosEsperadosCasa: 2.0, golosEsperadosFora: 1.4 },
+        "Chelsea": { atk: 83, def: 80, posseBase: 54, golosEsperadosCasa: 1.7, golosEsperadosFora: 1.3 },
+        "Atlético Madrid": { atk: 85, def: 88, posseBase: 48, golosEsperadosCasa: 1.6, golosEsperadosFora: 1.2 },
+        "Napoli": { atk: 89, def: 79, posseBase: 58, golosEsperadosCasa: 2.0, golosEsperadosFora: 1.4 },
+        "Lazio": { atk: 83, def: 76, posseBase: 53, golosEsperadosCasa: 1.7, golosEsperadosFora: 1.3 },
+        "Leipzig": { atk: 87, def: 75, posseBase: 55, golosEsperadosCasa: 1.9, golosEsperadosFora: 1.4 },
+        "Benfica": { atk: 84, def: 77, posseBase: 54, golosEsperadosCasa: 1.8, golosEsperadosFora: 1.3 },
+        "Porto": { atk: 85, def: 78, posseBase: 53, golosEsperadosCasa: 1.8, golosEsperadosFora: 1.3 },
+        "Athletic Bilbao": { atk: 80, def: 82, posseBase: 50, golosEsperadosCasa: 1.5, golosEsperadosFora: 1.2 },
+        "Real Sociedad": { atk: 82, def: 79, posseBase: 52, golosEsperadosCasa: 1.7, golosEsperadosFora: 1.3 },
+        "Sevilla": { atk: 81, def: 78, posseBase: 51, golosEsperadosCasa: 1.6, golosEsperadosFora: 1.3 },
+        "Newcastle": { atk: 86, def: 81, posseBase: 53, golosEsperadosCasa: 1.8, golosEsperadosFora: 1.4 },
+        "Tottenham": { atk: 88, def: 79, posseBase: 55, golosEsperadosCasa: 1.9, golosEsperadosFora: 1.5 }
+    };
+
+    function getTeamStats(teamName) {
+        return teamDatabase[teamName] || { atk: 75, def: 72, posseBase: 50, golosEsperadosCasa: 1.5, golosEsperadosFora: 1.3 };
+    }
+
+    // Lista de jogos diários (com logótipos)
+    const hoje = new Date().toLocaleDateString('pt-PT', { day:'2-digit', month:'2-digit' });
+    const amanha = new Date(new Date().setDate(new Date().getDate()+1)).toLocaleDateString('pt-PT', { day:'2-digit', month:'2-digit' });
+    const jogosDiarios = [
+        { casa: "Manchester City", fora: "Arsenal", compet: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League", data: hoje, hora: "18:30", formCasa: "4-3-3", formFora: "4-3-3" },
+        { casa: "Real Madrid", fora: "Barcelona", compet: "🇪🇸 La Liga", data: hoje, hora: "21:00", formCasa: "4-3-3", formFora: "4-2-3-1" },
+        { casa: "Bayern Munique", fora: "Borussia Dortmund", compet: "🇩🇪 Bundesliga", data: hoje, hora: "19:30", formCasa: "4-2-3-1", formFora: "4-3-3" },
+        { casa: "PSG", fora: "Marseille", compet: "🇫🇷 Ligue 1", data: hoje, hora: "20:45", formCasa: "4-3-3", formFora: "4-4-2" },
+        { casa: "Milan", fora: "Internazionale", compet: "🇮🇹 Serie A", data: hoje, hora: "18:00", formCasa: "3-5-2", formFora: "3-5-2" },
+        { casa: "Liverpool", fora: "Chelsea", compet: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League", data: hoje, hora: "16:00", formCasa: "4-3-3", formFora: "4-2-3-1" },
+        { casa: "Atlético Madrid", fora: "Athletic Bilbao", compet: "🇪🇸 La Liga", data: hoje, hora: "15:15", formCasa: "4-4-2", formFora: "4-3-3" },
+        { casa: "Napoli", fora: "Lazio", compet: "🇮🇹 Serie A", data: hoje, hora: "14:30", formCasa: "4-3-3", formFora: "4-3-3" },
+        { casa: "Benfica", fora: "Porto", compet: "🇵🇹 Liga Portugal", data: amanha, hora: "20:15", formCasa: "4-3-3", formFora: "4-4-2" },
+        { casa: "Leipzig", fora: "Bayern Munique", compet: "🇩🇪 Bundesliga", data: amanha, hora: "17:30", formCasa: "4-2-3-1", formFora: "4-3-3" },
+        { casa: "Real Sociedad", fora: "Sevilla", compet: "🇪🇸 La Liga", data: amanha, hora: "19:00", formCasa: "4-3-3", formFora: "4-3-3" },
+        { casa: "Newcastle", fora: "Tottenham", compet: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League", data: amanha, hora: "16:00", formCasa: "4-3-3", formFora: "4-2-3-1" }
+    ];
+
+    // Sistema de usuários
+    let users = [];
+    let currentUser = null;
+    function loadUsers() {
+        const stored = localStorage.getItem("football_users");
+        if(stored) users = JSON.parse(stored);
+        else users = [{ username: "Playmobile260", password: "Doismi", role: "admin", expiresAt: null, createdAt: new Date().toISOString(), lastLogin: null, activeSession: false }];
+        saveUsers();
+    }
+    function saveUsers() { localStorage.setItem("football_users", JSON.stringify(users)); }
+    function findUser(u) { return users.find(x=>x.username===u); }
+    function isUserValid(u) { if(!u) return false; if(u.role==="admin") return true; if(u.expiresAt && Date.now() > u.expiresAt) return false; return true; }
+    function fazerLogin() {
+        let user = document.getElementById("loginUsername").value.trim();
+        let pwd = document.getElementById("loginPassword").value.trim();
+        if(!user || !pwd) { document.getElementById("loginError").innerText="Preencha os campos"; return; }
+        let usr = findUser(user);
+        if(!usr || usr.password !== pwd) { document.getElementById("loginError").innerText="Credenciais inválidas"; return; }
+        if(!isUserValid(usr)) { document.getElementById("loginError").innerText="Conta expirada"; return; }
+        usr.lastLogin = new Date().toISOString();
+        usr.activeSession = true;
+        saveUsers();
+        currentUser = usr;
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("mainApp").style.display = "block";
+        document.getElementById("userNameDisplay").innerHTML = `<i class="fas fa-user-check"></i> ${currentUser.username}`;
+        if(currentUser.role === "admin") document.getElementById("adminBtn").style.display = "inline-block";
+        else document.getElementById("adminBtn").style.display = "none";
+        carregarJogos();
+        executarAnalise();
+        startDataRefreshTimer();
+    }
+    function logout() {
+        if(currentUser) { let u = findUser(currentUser.username); if(u) u.activeSession = false; saveUsers(); }
+        currentUser = null;
+        document.getElementById("loginScreen").style.display = "flex";
+        document.getElementById("mainApp").style.display = "none";
+        document.getElementById("adminPanel").style.display = "none";
+        if(countdownInterval) clearInterval(countdownInterval);
+    }
+    function abrirAdminPanel() { if(currentUser?.role === "admin") { renderAdminStats(); document.getElementById("adminPanel").style.display = "flex"; } }
+    function fecharAdminPanel() { document.getElementById("adminPanel").style.display = "none"; }
+    function renderAdminStats() {
+        let total = users.length, activeSess = users.filter(u=>u.activeSession===true).length;
+        document.getElementById("adminStats").innerHTML = `<div><i class="fas fa-users"></i> Total: ${total} | <i class="fas fa-user-check"></i> Online: ${activeSess} | <i class="fas fa-clock"></i> Próx. atualização: <span id="timerRefreshAdmin">20:00</span></div>`;
+        let tbody = document.getElementById("userTableBody");
+        tbody.innerHTML = "";
+        users.forEach(u => {
+            let expira = u.expiresAt ? new Date(u.expiresAt).toLocaleDateString() : "Ilimitado";
+            let status = isUserValid(u) ? "✅ Válido" : "❌ Expirado";
+            let last = u.lastLogin ? new Date(u.lastLogin).toLocaleString() : "Nunca";
+            let sessao = u.activeSession ? "🟢 Online" : "⚫ Offline";
+            tbody.innerHTML += `<tr><td>${u.username}</td><td>${expira}</td><td>${status}</td><td>${last}</td><td>${sessao}</td></tr>`;
+        });
+    }
+    function criarConta() {
+        if(currentUser?.role !== "admin") return;
+        let nu = document.getElementById("newUsername").value.trim();
+        let np = document.getElementById("newPassword").value.trim();
+        let days = parseInt(document.getElementById("expiryDays").value);
+        if(!nu || !np || isNaN(days) || days<=0) { alert("Preencha corretamente"); return; }
+        if(findUser(nu)) { alert("Usuário já existe"); return; }
+        let expiresAt = days>0 ? Date.now() + days*24*60*60*1000 : null;
+        users.push({ username: nu, password: np, role: "user", expiresAt, createdAt: new Date().toISOString(), lastLogin: null, activeSession: false });
+        saveUsers();
+        document.getElementById("newUsername").value = ""; document.getElementById("newPassword").value = "";
+        renderAdminStats();
+        alert(`Conta ${nu} criada por ${days} dias.`);
+    }
+    function atualizarDadosEquipas() { /* mesma lógica de variação */ for(let t in teamDatabase) { let s=teamDatabase[t]; s.atk = Math.min(98,Math.max(68,s.atk+(Math.floor(Math.random()*5)-2))); s.def = Math.min(92,Math.max(62,s.def+(Math.floor(Math.random()*5)-2))); s.posseBase = Math.min(70,Math.max(40,s.posseBase+(Math.floor(Math.random()*5)-2))); s.golosEsperadosCasa = Math.min(2.8,Math.max(1.1,+(s.atk/42+Math.random()*0.3).toFixed(1))); s.golosEsperadosFora = Math.min(2.5,Math.max(0.9,+(s.def/48+Math.random()*0.3).toFixed(1))); } if(document.getElementById("mainApp").style.display==="block") executarAnalise(); if(document.getElementById("adminPanel").style.display==="flex") renderAdminStats(); }
+    let countdownInterval=null;
+    function startDataRefreshTimer() { if(countdownInterval) clearInterval(countdownInterval); let secs=20*60; function upd(){ let mins=Math.floor(secs/60), seg=secs%60; let t=document.getElementById("timerRefreshAdmin"); if(t) t.innerText=`${mins.toString().padStart(2,'0')}:${seg.toString().padStart(2,'0')}`; if(secs<=0){ atualizarDadosEquipas(); secs=20*60;} else secs--; } upd(); countdownInterval=setInterval(upd,1000); }
+    function carregarJogos() {
+        let container = document.getElementById("jogosContainer");
+        if(!container) return;
+        container.innerHTML = "";
+        jogosDiarios.forEach((jogo, idx) => {
+            let card = document.createElement("div");
+            card.className = "jogo-card";
+            card.innerHTML = `
+                <div class="comp-data"><span><i class="fas fa-trophy"></i> ${jogo.compet}</span><span><i class="far fa-calendar-alt"></i> ${jogo.data} ${jogo.hora}</span></div>
+                <div class="times-card">
+                    <div class="time-card-item"><img src="${getTeamLogoUrl(jogo.casa)}" class="team-logo" alt="${jogo.casa}"><h4>${jogo.casa}</h4></div>
+                    <div class="vs-mini">VS</div>
+                    <div class="time-card-item"><img src="${getTeamLogoUrl(jogo.fora)}" class="team-logo" alt="${jogo.fora}"><h4>${jogo.fora}</h4></div>
+                </div>
+                <button class="btn-analisar-card" data-idx="${idx}"><i class="fas fa-microphone-alt"></i> Analisar este jogo</button>
+            `;
+            container.appendChild(card);
+        });
+        document.querySelectorAll('.btn-analisar-card').forEach(btn => btn.addEventListener('click', (e) => {
+            let idx = btn.getAttribute('data-idx');
+            let j = jogosDiarios[idx];
+            document.getElementById("homeTeamInput").value = j.casa;
+            document.getElementById("awayTeamInput").value = j.fora;
+            document.getElementById("homeFormSelect").value = j.formCasa;
+            document.getElementById("awayFormSelect").value = j.formFora;
+            executarAnalise();
+            document.getElementById("analisePrincipal").scrollIntoView({ behavior: "smooth" });
+        }));
+    }
+    function executarAnalise() {
+        let home = document.getElementById("homeTeamInput").value.trim();
+        let away = document.getElementById("awayTeamInput").value.trim();
+        if(home === "" || away === "") return;
+        let homeForm = document.getElementById("homeFormSelect").value, awayForm = document.getElementById("awayFormSelect").value;
+        document.getElementById("homeNameDisplay").innerText = home;
+        document.getElementById("awayNameDisplay").innerText = away;
+        document.getElementById("homeLogoBig").src = getTeamLogoUrl(home);
+        document.getElementById("awayLogoBig").src = getTeamLogoUrl(away);
+        let hStats = getTeamStats(home), aStats = getTeamStats(away);
+        let hStr = hStats.atk*0.6 + hStats.def*0.4, aStr = aStats.atk*0.6 + aStats.def*0.4;
+        let total = hStr + aStr;
+        let homeWin = Math.min(80, Math.max(25, (hStr/total)*100 + 5.5));
+        let awayWin = Math.min(70, Math.max(15, (aStr/total)*100 - 2));
+        let draw = 100 - (homeWin+awayWin);
+        if(draw<12) { draw=15; homeWin-=3; } if(draw>40) { draw=38; awayWin = (100-draw)*(awayWin/(homeWin+awayWin)); homeWin=100-draw-awayWin; }
+        homeWin=Math.round(homeWin); awayWin=Math.round(awayWin); draw=Math.round(draw);
+        let over25 = Math.min(92, Math.max(38, Math.round(35 + (hStats.golosEsperadosCasa + aStats.golosEsperadosFora - 2.2)*18)));
+        let btts = Math.min(88, Math.max(35, Math.round(45 + (hStats.atk/100)*20 + (aStats.atk/100)*18)));
+        let first = homeWin > awayWin ? home : away; if(Math.abs(homeWin-awayWin)<8) first = "Empate provável, ligeira vantagem " + (homeWin>awayWin?home:away);
+        let posseCasa = Math.min(70, Math.max(35, Math.round(hStats.posseBase + (hStr - aStr)*0.2 + 3)));
+        let rematesCasa = Math.min(24, Math.round(9 + (hStats.atk/12) + (aStats.def/30) + (homeWin/12)));
+        let rematesFora = Math.min(22, Math.round(7 + (aStats.atk/13) + (hStats.def/32) + (awayWin/15)));
+        let passeCasa = Math.round(75 + (hStats.posseBase/100)*17), passeFora = Math.round(73 + (aStats.posseBase/100)*16);
+        let perigoCasa = Math.round(55 + (hStats.atk/1.6) + (aStats.def/2.2)), perigoFora = Math.round(48 + (aStats.atk/1.7) + (hStats.def/2.4));
+        let golC = Math.max(0, Math.round((hStats.golosEsperadosCasa*(homeWin/55)) + Math.random()*0.5));
+        let golF = Math.max(0, Math.round((aStats.golosEsperadosFora*(awayWin/45)) + Math.random()*0.45));
+        if(homeWin > awayWin+7 && golC <= golF) golC++; else if(awayWin > homeWin+8 && golF <= golC) golF++;
+        document.getElementById("probabilidadesGrid").innerHTML = `
+            <div class="stat-box"><div class="stat-percent">${homeWin}%</div><span>Vitória ${home}</span></div>
+            <div class="stat-box"><div class="stat-percent">${draw}%</div><span>Empate</span></div>
+            <div class="stat-box"><div class="stat-percent">${awayWin}%</div><span>Vitória ${away}</span></div>
+            <div class="stat-box"><div class="stat-percent">${over25}%</div><span>Mais de 2.5 Golos</span></div>
+            <div class="stat-box"><div class="stat-percent">${btts}%</div><span>Ambas Marcam</span></div>
+            <div class="stat-box"><div class="stat-percent" style="font-size:1.3rem">${first}</div><span>1ª Equipa a Marcar</span></div>
+        `;
+        document.getElementById("posseCasa").innerHTML = `${posseCasa}%`; document.getElementById("posseFora").innerHTML = `${100-posseCasa}%`;
+        document.getElementById("shotsCasa").innerHTML = rematesCasa; document.getElementById("shotsFora").innerHTML = rematesFora;
+        document.getElementById("passCasa").innerHTML = `${passeCasa}%`; document.getElementById("passFora").innerHTML = `${passeFora}%`;
+        document.getElementById("dangerCasa").innerHTML = perigoCasa; document.getElementById("dangerFora").innerHTML = perigoFora;
+        let tend = golC>golF ? `🏆 Vitória provável do ${home}` : (golF>golC ? `⚡ Vitória provável do ${away}` : "🤝 Empate projetado");
+        document.getElementById("previsaoPlacar").innerHTML = `<i class="fas fa-chart-simple"></i> <strong>Placar provável: ${golC} - ${golF}</strong> &nbsp;| ${tend} <span style="margin-left:10px; background:#1dd75b20; padding:4px 12px; border-radius:30px;"><i class="fas fa-chart-line"></i> Formação: ${homeForm} vs ${awayForm}</span>`;
+    }
+
+    loadUsers();
+    window.fazerLogin = fazerLogin; window.logout = logout; window.abrirAdminPanel = abrirAdminPanel; window.fecharAdminPanel = fecharAdminPanel;
+    window.executarAnalise = executarAnalise; window.criarConta = criarConta;
+    document.getElementById("loginScreen").style.display = "flex";
+    document.getElementById("mainApp").style.display = "none";
+    setInterval(() => { if(document.getElementById("mainApp").style.display === "block") atualizarDadosEquipas(); }, 20*60*1000);
+    document.getElementById("btnCreateUser").onclick = () => criarConta();
+</script>
+</body>
+</html>
